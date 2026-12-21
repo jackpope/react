@@ -10,15 +10,17 @@
     "react-scripts": "1.0.11",
     "react-virtualized": "^9.9.0"
   },
-  "resolutions": {
-    "fsevents": "1.2.13"
-  },
   "scripts": {
-    "predev":
-      "cp ../../build/oss-experimental/react/umd/react.development.js public/ && cp ../../build/oss-experimental/react-dom/umd/react-dom.development.js public/ && cp ../../build/oss-experimental/react-dom/umd/react-dom-server.browser.development.js public/",
+    "predev": "node scripts/build-react-next.mjs",
     "dev": "react-scripts start",
+    "presnapshot": "node scripts/build-react-next.mjs",
+    "snapshot": "node scripts/generate-snapshot.mjs",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
     "eject": "react-scripts eject"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.1",
+    "playwright": "1.51.1"
   }
 }

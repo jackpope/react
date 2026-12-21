@@ -8,9 +8,7 @@
 
 # production
 /build
-/public/react.development.js
-/public/react-dom.development.js
-/public/react-dom-server.browser.development.js
+/public/react-next.js
 
 # misc
 .DS_Store

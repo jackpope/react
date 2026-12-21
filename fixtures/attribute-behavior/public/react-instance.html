@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>React instance</title>
+  </head>
+  <body>
+    <!--
+      Loaded in a hidden iframe by the fixture. Every iframe has its own module
+      map, so each one evaluates a fresh copy of stable React (from esm.sh) and
+      of the local build (public/react-next.js, made by `yarn predev`).
+    -->
+    <script type="module">
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const stable = params.get('stable') || 'latest';
+
+      function interop(module) {
+        return module.default || module;
+      }
+
+      function loadStable() {
+        if (stable === 'none') {
+          return null;
+        }
+        const urls = [
+          `https://esm.sh/react@${stable}/?dev`,
+          `https://esm.sh/react-dom@${stable}/?dev`,
+          `https://esm.sh/react-dom@${stable}/client?dev`,
+          `https://esm.sh/react-dom@${stable}/server.browser?dev`,
+        ];
+        return Promise.all(urls.map(url => import(url).then(interop)));
+      }
+
+      function toGlobals(React, ReactDOM, ReactDOMClient, ReactDOMServer) {
+        return {
+          React,
+          ReactDOM: {...ReactDOM, createRoot: ReactDOMClient.createRoot},
+          ReactDOMServer,
+        };
+      }
+
+      try {
+        const [next, stableModules] = await Promise.all([
+          import('./react-next.js'),
+          loadStable(),
+        ]);
+        const nextGlobals = toGlobals(
+          interop(next.React),
+          interop(next.ReactDOM),
+          interop(next.ReactDOMClient),
+          interop(next.ReactDOMServer)
+        );
+        const stableGlobals =
+          stableModules === null ? null : toGlobals(...stableModules);
+        window.reactInstance = {
+          console: window.console,
+          ReactStable: stableGlobals && stableGlobals.React,
+          ReactDOMStable: stableGlobals && stableGlobals.ReactDOM,
+          ReactDOMServerStable: stableGlobals && stableGlobals.ReactDOMServer,
+          ReactNext: nextGlobals.React,
+          ReactDOMNext: nextGlobals.ReactDOM,
+          ReactDOMServerNext: nextGlobals.ReactDOMServer,
+        };
+        window.parent.postMessage({type: 'react-instance-ready', id}, '*');
+      } catch (error) {
+        window.parent.postMessage(
+          {
+            type: 'react-instance-error',
+            id,
+            message: String((error && error.stack) || error),
+          },
+          '*'
+        );
+      }
+    </script>
+  </body>
+</html>
