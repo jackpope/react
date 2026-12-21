@@ -648,6 +648,31 @@
 | `aria-=(null)`| (initial, warning)| `<null>` |
 | `aria-=(undefined)`| (initial, warning)| `<null>` |
 
+## `aria-braillelabel` (on `<div>` inside `<div>`)
+| Test Case | Flags | Result |
+| --- | --- | --- |
+| `aria-braillelabel=(string)`| (changed)| `"a string"` |
+| `aria-braillelabel=(empty string)`| (changed)| `<empty string>` |
+| `aria-braillelabel=(array with string)`| (changed)| `"string"` |
+| `aria-braillelabel=(empty array)`| (changed)| `<empty string>` |
+| `aria-braillelabel=(object)`| (changed)| `"result of toString()"` |
+| `aria-braillelabel=(numeric string)`| (changed)| `"42"` |
+| `aria-braillelabel=(-1)`| (changed)| `"-1"` |
+| `aria-braillelabel=(0)`| (changed)| `"0"` |
+| `aria-braillelabel=(integer)`| (changed)| `"1"` |
+| `aria-braillelabel=(NaN)`| (changed)| `"NaN"` |
+| `aria-braillelabel=(float)`| (changed)| `"99.99"` |
+| `aria-braillelabel=(true)`| (changed)| `"true"` |
+| `aria-braillelabel=(false)`| (changed)| `"false"` |
+| `aria-braillelabel=(string 'true')`| (changed)| `"true"` |
+| `aria-braillelabel=(string 'false')`| (changed)| `"false"` |
+| `aria-braillelabel=(string 'on')`| (changed)| `"on"` |
+| `aria-braillelabel=(string 'off')`| (changed)| `"off"` |
+| `aria-braillelabel=(symbol)`| (initial)| `<null>` |
+| `aria-braillelabel=(function)`| (initial)| `<null>` |
+| `aria-braillelabel=(null)`| (initial)| `<null>` |
+| `aria-braillelabel=(undefined)`| (initial)| `<null>` |
+
 ## `aria-hidden` (on `<div>` inside `<div>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
@@ -751,27 +776,27 @@
 ## `async` (on `<script>` inside `<div>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
-| `async=(string)`| (changed)| `<boolean: true>` |
-| `async=(empty string)`| (initial)| `<boolean: false>` |
-| `async=(array with string)`| (changed)| `<boolean: true>` |
-| `async=(empty array)`| (changed)| `<boolean: true>` |
-| `async=(object)`| (changed)| `<boolean: true>` |
-| `async=(numeric string)`| (changed)| `<boolean: true>` |
-| `async=(-1)`| (changed)| `<boolean: true>` |
-| `async=(0)`| (initial)| `<boolean: false>` |
-| `async=(integer)`| (changed)| `<boolean: true>` |
+| `async=(string)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(empty string)`| (initial, warning, ssr warning)| `<boolean: false>` |
+| `async=(array with string)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(empty array)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(object)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(numeric string)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(-1)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(0)`| (initial, warning, ssr warning)| `<boolean: false>` |
+| `async=(integer)`| (changed, warning, ssr warning)| `<boolean: true>` |
 | `async=(NaN)`| (initial, warning)| `<boolean: false>` |
-| `async=(float)`| (changed)| `<boolean: true>` |
-| `async=(true)`| (changed)| `<boolean: true>` |
-| `async=(false)`| (initial)| `<boolean: false>` |
+| `async=(float)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(true)`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(false)`| (initial, warning, ssr warning)| `<boolean: false>` |
 | `async=(string 'true')`| (changed, warning)| `<boolean: true>` |
 | `async=(string 'false')`| (changed, warning)| `<boolean: true>` |
-| `async=(string 'on')`| (changed)| `<boolean: true>` |
-| `async=(string 'off')`| (changed)| `<boolean: true>` |
+| `async=(string 'on')`| (changed, warning, ssr warning)| `<boolean: true>` |
+| `async=(string 'off')`| (changed, warning, ssr warning)| `<boolean: true>` |
 | `async=(symbol)`| (initial, warning)| `<boolean: false>` |
 | `async=(function)`| (initial, warning)| `<boolean: false>` |
-| `async=(null)`| (initial)| `<boolean: false>` |
-| `async=(undefined)`| (initial)| `<boolean: false>` |
+| `async=(null)`| (initial, warning, ssr warning)| `<boolean: false>` |
+| `async=(undefined)`| (initial, warning, ssr warning)| `<boolean: false>` |
 
 ## `attributeName` (on `<animate>` inside `<svg>`)
 | Test Case | Flags | Result |
@@ -1480,7 +1505,7 @@
 | `children=(empty string)`| (initial)| `[]` |
 | `children=(array with string)`| (initial)| `[]` |
 | `children=(empty array)`| (initial)| `[]` |
-| `children=(object)`| (changed, error, warning, ssr error)| `` |
+| `children=(object)`| (changed, error, ssr error)| `` |
 | `children=(numeric string)`| (initial)| `[]` |
 | `children=(-1)`| (initial)| `[]` |
 | `children=(0)`| (initial)| `[]` |
@@ -1493,7 +1518,7 @@
 | `children=(string 'false')`| (initial)| `[]` |
 | `children=(string 'on')`| (initial)| `[]` |
 | `children=(string 'off')`| (initial)| `[]` |
-| `children=(symbol)`| (initial)| `[]` |
+| `children=(symbol)`| (initial, warning)| `[]` |
 | `children=(function)`| (initial, warning)| `[]` |
 | `children=(null)`| (initial)| `[]` |
 | `children=(undefined)`| (initial)| `[]` |
@@ -2198,6 +2223,31 @@
 | `coords=(null)`| (initial)| `<empty string>` |
 | `coords=(undefined)`| (initial)| `<empty string>` |
 
+## `credentialless` (on `<iframe>` inside `<div>`)
+| Test Case | Flags | Result |
+| --- | --- | --- |
+| `credentialless=(string)`| (changed)| `<boolean: true>` |
+| `credentialless=(empty string)`| (initial)| `<boolean: false>` |
+| `credentialless=(array with string)`| (changed)| `<boolean: true>` |
+| `credentialless=(empty array)`| (changed)| `<boolean: true>` |
+| `credentialless=(object)`| (changed)| `<boolean: true>` |
+| `credentialless=(numeric string)`| (changed)| `<boolean: true>` |
+| `credentialless=(-1)`| (changed)| `<boolean: true>` |
+| `credentialless=(0)`| (initial)| `<boolean: false>` |
+| `credentialless=(integer)`| (changed)| `<boolean: true>` |
+| `credentialless=(NaN)`| (initial, warning)| `<boolean: false>` |
+| `credentialless=(float)`| (changed)| `<boolean: true>` |
+| `credentialless=(true)`| (changed)| `<boolean: true>` |
+| `credentialless=(false)`| (initial)| `<boolean: false>` |
+| `credentialless=(string 'true')`| (changed, warning)| `<boolean: true>` |
+| `credentialless=(string 'false')`| (changed, warning)| `<boolean: true>` |
+| `credentialless=(string 'on')`| (changed)| `<boolean: true>` |
+| `credentialless=(string 'off')`| (changed)| `<boolean: true>` |
+| `credentialless=(symbol)`| (initial, warning)| `<boolean: false>` |
+| `credentialless=(function)`| (initial, warning)| `<boolean: false>` |
+| `credentialless=(null)`| (initial)| `<boolean: false>` |
+| `credentialless=(undefined)`| (initial)| `<boolean: false>` |
+
 ## `crossOrigin` (on `<script>` inside `<div>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
@@ -2326,25 +2376,25 @@
 ## `dangerouslySetInnerHTML` (on `<div>` inside `<div>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
-| `dangerouslySetInnerHTML=(string)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(empty string)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(array with string)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(empty array)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(object)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(numeric string)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(-1)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(0)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(integer)`| (changed, error, warning, ssr error)| `` |
+| `dangerouslySetInnerHTML=(string)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(empty string)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(array with string)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(empty array)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(object)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(numeric string)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(-1)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(0)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(integer)`| (changed, error, ssr error)| `` |
 | `dangerouslySetInnerHTML=(NaN)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(float)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(true)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(false)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(string 'true')`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(string 'false')`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(string 'on')`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(string 'off')`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(symbol)`| (changed, error, warning, ssr error)| `` |
-| `dangerouslySetInnerHTML=(function)`| (changed, error, warning, ssr error)| `` |
+| `dangerouslySetInnerHTML=(float)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(true)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(false)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(string 'true')`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(string 'false')`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(string 'on')`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(string 'off')`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(symbol)`| (changed, error, ssr error)| `` |
+| `dangerouslySetInnerHTML=(function)`| (changed, error, ssr error)| `` |
 | `dangerouslySetInnerHTML=(null)`| (initial)| `<null>` |
 | `dangerouslySetInnerHTML=(undefined)`| (initial)| `<null>` |
 
@@ -6898,6 +6948,31 @@
 | `maskContentUnits=(null)`| (initial)| `<number: 1>` |
 | `maskContentUnits=(undefined)`| (initial)| `<number: 1>` |
 
+## `maskType` (on `<mask>` inside `<svg>`)
+| Test Case | Flags | Result |
+| --- | --- | --- |
+| `maskType=(string)`| (changed)| `"alpha"` |
+| `maskType=(empty string)`| (changed)| `<empty string>` |
+| `maskType=(array with string)`| (changed)| `"alpha"` |
+| `maskType=(empty array)`| (changed)| `<empty string>` |
+| `maskType=(object)`| (changed)| `"result of toString()"` |
+| `maskType=(numeric string)`| (changed)| `"42"` |
+| `maskType=(-1)`| (changed)| `"-1"` |
+| `maskType=(0)`| (changed)| `"0"` |
+| `maskType=(integer)`| (changed)| `"1"` |
+| `maskType=(NaN)`| (changed, warning)| `"NaN"` |
+| `maskType=(float)`| (changed)| `"99.99"` |
+| `maskType=(true)`| (initial, warning)| `<null>` |
+| `maskType=(false)`| (initial, warning)| `<null>` |
+| `maskType=(string 'true')`| (changed)| `"true"` |
+| `maskType=(string 'false')`| (changed)| `"false"` |
+| `maskType=(string 'on')`| (changed)| `"on"` |
+| `maskType=(string 'off')`| (changed)| `"off"` |
+| `maskType=(symbol)`| (initial, warning)| `<null>` |
+| `maskType=(function)`| (initial, warning)| `<null>` |
+| `maskType=(null)`| (initial)| `<null>` |
+| `maskType=(undefined)`| (initial)| `<null>` |
+
 ## `maskUnits` (on `<mask>` inside `<svg>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
@@ -10143,7 +10218,7 @@
 | `srcSet=(string 'false')`| (initial)| `<undefined>` |
 | `srcSet=(string 'on')`| (initial)| `<undefined>` |
 | `srcSet=(string 'off')`| (initial)| `<undefined>` |
-| `srcSet=(symbol)`| (initial, warning)| `<undefined>` |
+| `srcSet=(symbol)`| (changed, error, warning, ssr mismatch)| `` |
 | `srcSet=(function)`| (initial, warning)| `<undefined>` |
 | `srcSet=(null)`| (initial)| `<undefined>` |
 | `srcSet=(undefined)`| (initial)| `<undefined>` |
@@ -11001,25 +11076,25 @@
 ## `style` (on `<div>` inside `<div>`)
 | Test Case | Flags | Result |
 | --- | --- | --- |
-| `style=(string)`| (changed, error, warning, ssr error)| `` |
-| `style=(empty string)`| (changed, error, warning, ssr error)| `` |
-| `style=(array with string)`| (changed, error, warning, ssr mismatch)| `` |
+| `style=(string)`| (changed, error, ssr error)| `` |
+| `style=(empty string)`| (changed, error, ssr error)| `` |
+| `style=(array with string)`| (changed, error, ssr mismatch)| `` |
 | `style=(empty array)`| (initial)| `[]` |
 | `style=(object)`| (initial)| `[]` |
-| `style=(numeric string)`| (changed, error, warning, ssr error)| `` |
-| `style=(-1)`| (changed, error, warning, ssr error)| `` |
-| `style=(0)`| (changed, error, warning, ssr error)| `` |
-| `style=(integer)`| (changed, error, warning, ssr error)| `` |
+| `style=(numeric string)`| (changed, error, ssr error)| `` |
+| `style=(-1)`| (changed, error, ssr error)| `` |
+| `style=(0)`| (changed, error, ssr error)| `` |
+| `style=(integer)`| (changed, error, ssr error)| `` |
 | `style=(NaN)`| (changed, error, warning, ssr error)| `` |
-| `style=(float)`| (changed, error, warning, ssr error)| `` |
-| `style=(true)`| (changed, error, warning, ssr error)| `` |
-| `style=(false)`| (changed, error, warning, ssr error)| `` |
-| `style=(string 'true')`| (changed, error, warning, ssr error)| `` |
-| `style=(string 'false')`| (changed, error, warning, ssr error)| `` |
-| `style=(string 'on')`| (changed, error, warning, ssr error)| `` |
-| `style=(string 'off')`| (changed, error, warning, ssr error)| `` |
-| `style=(symbol)`| (changed, error, warning, ssr error)| `` |
-| `style=(function)`| (changed, error, warning, ssr error)| `` |
+| `style=(float)`| (changed, error, ssr error)| `` |
+| `style=(true)`| (changed, error, ssr error)| `` |
+| `style=(false)`| (changed, error, ssr error)| `` |
+| `style=(string 'true')`| (changed, error, ssr error)| `` |
+| `style=(string 'false')`| (changed, error, ssr error)| `` |
+| `style=(string 'on')`| (changed, error, ssr error)| `` |
+| `style=(string 'off')`| (changed, error, ssr error)| `` |
+| `style=(symbol)`| (changed, error, ssr error)| `` |
+| `style=(function)`| (changed, error, ssr error)| `` |
 | `style=(null)`| (initial)| `[]` |
 | `style=(undefined)`| (initial)| `[]` |
 

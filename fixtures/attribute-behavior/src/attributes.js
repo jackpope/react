@@ -119,6 +119,7 @@ const attributes = [
   },
   {name: 'aria', read: getAttribute('aria')},
   {name: 'aria-', read: getAttribute('aria-')},
+  {name: 'aria-braillelabel', read: getAttribute('aria-braillelabel')},
   {name: 'aria-hidden', read: getProperty('ariaHidden')},
   {name: 'aria-invalidattribute', read: getAttribute('aria-invalidattribute')},
   {name: 'as', tagName: 'link'},
@@ -372,6 +373,7 @@ const attributes = [
   {name: 'contextMenu', read: getAttribute('contextmenu')}, // TODO: Read the property by rendering a menu with the ID.
   {name: 'controls', tagName: 'video'},
   {name: 'coords', tagName: 'a'},
+  {name: 'credentialless', tagName: 'iframe'},
   {name: 'crossOrigin', tagName: 'script'},
   {name: 'cursor', tag: 'svg', read: getAttribute('cursor')},
   {
@@ -1200,6 +1202,13 @@ const attributes = [
     containerTagName: 'svg',
     tagName: 'mask',
     overrideStringValue: 'objectBoundingBox',
+  },
+  {
+    name: 'maskType',
+    containerTagName: 'svg',
+    tagName: 'mask',
+    read: getSVGAttribute('mask-type'),
+    overrideStringValue: 'alpha',
   },
   {
     name: 'maskUnits',

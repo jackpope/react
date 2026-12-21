@@ -242,11 +242,14 @@ async function getRenderedAttributeValue(
   react,
   renderer,
   serverRenderer,
+  instanceConsole,
   attribute,
   type
 ) {
   const originalConsoleError = console.error;
+  const originalInstanceConsoleError = instanceConsole.error;
   console.error = warn;
+  instanceConsole.error = warn;
 
   const containerTagName = attribute.containerTagName || 'div';
   const tagName = attribute.tagName || 'div';
@@ -386,6 +389,7 @@ async function getRenderedAttributeValue(
   }
 
   console.error = originalConsoleError;
+  instanceConsole.error = originalInstanceConsoleError;
 
   if (hasTagMismatch) {
     throw new Error('Tag mismatch. Expected: ' + tagName);
@@ -431,27 +435,40 @@ async function getRenderedAttributeValue(
 async function prepareState(initGlobals) {
   async function getRenderedAttributeValues(attribute, type) {
     const {
+      console: instanceConsole,
       ReactStable,
       ReactDOMStable,
       ReactDOMServerStable,
       ReactNext,
       ReactDOMNext,
       ReactDOMServerNext,
-    } = initGlobals(attribute, type);
-    const reactStableValue = await getRenderedAttributeValue(
-      ReactStable,
-      ReactDOMStable,
-      ReactDOMServerStable,
-      attribute,
-      type
-    );
+    } = await initGlobals(attribute, type);
+    const reactStableValue = ReactStable
+      ? await getRenderedAttributeValue(
+          ReactStable,
+          ReactDOMStable,
+          ReactDOMServerStable,
+          instanceConsole,
+          attribute,
+          type
+        )
+      : null;
     const reactNextValue = await getRenderedAttributeValue(
       ReactNext,
       ReactDOMNext,
       ReactDOMServerNext,
+      instanceConsole,
       attribute,
       type
     );
+    if (reactStableValue === null) {
+      // With ?stable=none, only the local build runs; show it on both sides.
+      return {
+        reactStable: reactNextValue,
+        reactNext: reactNextValue,
+        hasSameBehavior: true,
+      };
+    }
 
     let hasSameBehavior;
     if (reactStableValue.didError && reactNextValue.didError) {
@@ -755,7 +772,103 @@ function restoreFromLocalStorage() {
   return new Set();
 }
 
+// The contents of AttributeTableSnapshot.md. Only the local build's results
+// are recorded.
+function getSnapshot(table) {
+  let log = '';
+  for (let attribute of attributes) {
+    log += `## \`${attribute.name}\` (on \`<${
+      attribute.tagName || 'div'
+    }>\` inside \`<${attribute.containerTagName || 'div'}>\`)\n`;
+    log += '| Test Case | Flags | Result |\n';
+    log += '| --- | --- | --- |\n';
+
+    const attributeResults = table.get(attribute).results;
+    for (let type of types) {
+      const {
+        didError,
+        didWarn,
+        canonicalResult,
+        canonicalDefaultValue,
+        ssrDidError,
+        ssrHasSameBehavior,
+        ssrHasSameBehaviorExceptWarnings,
+      } = attributeResults.get(type.name).reactNext;
+
+      let descriptions = [];
+      if (canonicalResult === canonicalDefaultValue) {
+        descriptions.push('initial');
+      } else {
+        descriptions.push('changed');
+      }
+      if (didError) {
+        descriptions.push('error');
+      }
+      if (didWarn) {
+        descriptions.push('warning');
+      }
+      if (ssrDidError) {
+        descriptions.push('ssr error');
+      }
+      if (!ssrHasSameBehavior) {
+        if (ssrHasSameBehaviorExceptWarnings) {
+          descriptions.push('ssr warning');
+        } else {
+          descriptions.push('ssr mismatch');
+        }
+      }
+      log +=
+        `| \`${attribute.name}=(${type.name})\`` +
+        `| (${descriptions.join(', ')})` +
+        `| \`${canonicalResult || ''}\` |\n`;
+    }
+    log += '\n';
+  }
+  return log;
+}
+
 const useFastMode = /[?&]fast\b/.test(window.location.href);
+// Which stable React to compare against, loaded from esm.sh: a version, a
+// dist-tag, or "none" to only run the local build. scripts/generate-snapshot.mjs
+// sets the global because a query string would change the results of
+// attributes that resolve URLs.
+const stableVersion =
+  window.attributeBehaviorStable ||
+  new URLSearchParams(window.location.search).get('stable') ||
+  'latest';
+
+let nextReactInstanceId = 0;
+// Each instance is a hidden iframe with its own module map, so it evaluates a
+// fresh copy of stable React and of the local build (public/react-next.js).
+function createReactInstance() {
+  return new Promise((resolve, reject) => {
+    const id = String(nextReactInstanceId++);
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    function onMessage(event) {
+      if (
+        event.source !== iframe.contentWindow ||
+        !event.data ||
+        event.data.id !== id
+      ) {
+        return;
+      }
+      window.removeEventListener('message', onMessage);
+      if (event.data.type === 'react-instance-ready') {
+        resolve(iframe.contentWindow.reactInstance);
+      } else {
+        reject(new Error(event.data.message));
+      }
+    }
+    window.addEventListener('message', onMessage);
+    iframe.src =
+      '/react-instance.html?id=' +
+      id +
+      '&stable=' +
+      encodeURIComponent(stableVersion);
+    document.body.appendChild(iframe);
+  });
+}
 
 class App extends React.Component {
   state = {
@@ -799,23 +912,8 @@ class App extends React.Component {
   };
 
   async componentDidMount() {
-    const sources = {
-      ReactStable: 'https://unpkg.com/react@latest/umd/react.development.js',
-      ReactDOMStable:
-        'https://unpkg.com/react-dom@latest/umd/react-dom.development.js',
-      ReactDOMServerStable:
-        'https://unpkg.com/react-dom@latest/umd/react-dom-server.browser.development.js',
-      ReactNext: '/react.development.js',
-      ReactDOMNext: '/react-dom.development.js',
-      ReactDOMServerNext: '/react-dom-server.browser.development.js',
-    };
-    const codePromises = Object.values(sources).map(src =>
-      fetch(src).then(res => res.text())
-    );
-    const codesByIndex = await Promise.all(codePromises);
-
     const pool = [];
-    function initGlobals(attribute, type) {
+    async function initGlobals(attribute, type) {
       if (useFastMode) {
         // Note: this is not giving correct results for warnings.
         // But it's much faster.
@@ -837,11 +935,7 @@ class App extends React.Component {
         }
       }
 
-      let globals = {};
-      Object.keys(sources).forEach((name, i) => {
-        eval.call(window, codesByIndex[i]); // eslint-disable-line
-        globals[name] = window[name.replace(/Stable|Next/g, '')];
-      });
+      const globals = await createReactInstance();
 
       // Cache for future use (for different attributes).
       pool.push({
@@ -852,7 +946,16 @@ class App extends React.Component {
       return globals;
     }
 
-    const {table, rowPatternHashes} = await prepareState(initGlobals);
+    let table, rowPatternHashes;
+    try {
+      ({table, rowPatternHashes} = await prepareState(initGlobals));
+    } catch (error) {
+      document.title = 'Error';
+      this.setState({error});
+      return;
+    }
+    // Read by scripts/generate-snapshot.mjs.
+    window.getAttributeTableSnapshot = () => getSnapshot(table);
     document.title = 'Ready';
 
     this.setState({
@@ -940,61 +1043,20 @@ class App extends React.Component {
       return;
     }
 
-    let log = '';
-    for (let attribute of attributes) {
-      log += `## \`${attribute.name}\` (on \`<${
-        attribute.tagName || 'div'
-      }>\` inside \`<${attribute.containerTagName || 'div'}>\`)\n`;
-      log += '| Test Case | Flags | Result |\n';
-      log += '| --- | --- | --- |\n';
-
-      const attributeResults = this.state.table.get(attribute).results;
-      for (let type of types) {
-        const {
-          didError,
-          didWarn,
-          canonicalResult,
-          canonicalDefaultValue,
-          ssrDidError,
-          ssrHasSameBehavior,
-          ssrHasSameBehaviorExceptWarnings,
-        } = attributeResults.get(type.name).reactNext;
-
-        let descriptions = [];
-        if (canonicalResult === canonicalDefaultValue) {
-          descriptions.push('initial');
-        } else {
-          descriptions.push('changed');
-        }
-        if (didError) {
-          descriptions.push('error');
-        }
-        if (didWarn) {
-          descriptions.push('warning');
-        }
-        if (ssrDidError) {
-          descriptions.push('ssr error');
-        }
-        if (!ssrHasSameBehavior) {
-          if (ssrHasSameBehaviorExceptWarnings) {
-            descriptions.push('ssr warning');
-          } else {
-            descriptions.push('ssr mismatch');
-          }
-        }
-        log +=
-          `| \`${attribute.name}=(${type.name})\`` +
-          `| (${descriptions.join(', ')})` +
-          `| \`${canonicalResult || ''}\` |\n`;
-      }
-      log += '\n';
-    }
-
+    const log = getSnapshot(this.state.table);
     const blob = new Blob([log], {type: 'text/plain;charset=utf-8'});
     FileSaver.saveAs(blob, 'AttributeTableSnapshot.md');
   };
 
   render() {
+    if (this.state.error) {
+      return (
+        <div>
+          <h1>Failed to load React</h1>
+          <pre>{this.state.error.message}</pre>
+        </div>
+      );
+    }
     if (!this.state.table) {
       return (
         <div>
